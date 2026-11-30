@@ -145,3 +145,30 @@ last_verified_at 僅對本輪實際重新核對的既有店家更新；新增店
 - [邱記涼麵－WANT EAT FOOD（2026-06-18；刊載 850 公尺）](https://wanteatfood.com/28271)
 
 本輪未新增 migration、未修改 schema 或 RLS。資料表 RLS 仍全部啟用；公開角色無店家／來源／捷運資料寫入權限，authenticated 的 INSERT／DELETE 僅限本人 favorites 與 place_visits。Supabase 遠端 migration history 與 Repo 內 6 筆 migration 版本一致。
+
+
+## 第五輪每週維護（2026-11-30）
+
+| 車站 | 最近一次有資料庫證據的候選關聯數 | 目標 | 本輪新增 | 本輪重新查核 | 本輪資訊變動 |
+|---|---:|---:|---:|---:|---:|
+| 台北101／世貿站（R03） | 83（截至 2026-11-23） | 100 | 0 | 0 | 0 |
+
+**重要限制：本輪 Supabase 專案無法連線。** 2026-11-30 09:24（Asia/Taipei）透過 Primary 連線讀取 Food_map 專案 metadata，回報狀態為 `INACTIVE`。隨後 `list_migrations` 連續逾時，資料庫工具亦回報資料庫目前不可存取。因此本輪無法讀取遠端 schema、migration history、RLS／GRANT 或現有店家資料，也不能執行名稱／分店／地址／電話／網址去重、店家重查或任何資料寫入。沒有嘗試重啟專案，以避免在未確認費用及運作影響前改變專案運行狀態。
+
+本輪新增 0 家、重複略過 0 家（本輪未寫入資料；因無法讀取資料庫，不能聲稱已完成重複比對）、重新查核 0 家、重要資訊變動 0 家。這不是資料沒有變動的結論，而是無法取得足夠資料庫證據。本輪待人工／管理操作事項為恢復 Supabase 專案可用狀態，之後重新比對店家主檔與多對多關聯，再繼續批次工作。
+
+**覆蓋數僅列最後一次已記錄快照，不代表本輪已重新確認：** R03 為 83/100；2026-11-23 文件紀錄為店家主檔 68 家 partially_verified、15 家 needs_review，站點關聯 56 筆 partially_verified、27 筆 needs_review、0 筆 verified。當時沒有任何站點—店家關聯具有可追溯的直線或步行距離，因此不能宣稱已確認符合 800 公尺範圍。其餘 131 個官方站點主檔當時尚未匯入。上述數字本輪均未能向 Supabase 重新核對。
+
+本輪公開來源檢查：
+- [台北101官方美食搜尋目錄](https://www.taipei-101.com.tw/tw/food/foodsearch)：頁面可讀取，列有餐飲類別、餐期／飲食篩選及樓層導覽；目前可讀取的頁面文字未展開具體店家清單，因此沒有據此認定新店家或營業變動。
+- [台北101官方首頁](https://www.taipei-101.com.tw/tw)：可見 2026 年底活動公告及官方最新消息，但沒有可對應到現有店家主檔的具體歇業／搬遷證據。
+- [臺北捷運公司 R03 台北101／世貿站官方頁](https://web.metro.taipei/pages2026/WebStation/100/7)：確認官方站名及 R03 站碼；位置圖頁可查看站體位置，但目前可讀取文字沒有提供可直接匯入的 WGS84 座標。
+- [臺北市資料大平臺：臺北捷運車站資料服務](https://data.taipei/dataset/detail?id=1eefa68d-7c8d-491b-8e75-66a161947426)：官方資料集 CSV 元資料顯示 2026-09-04 更新，欄位包含 StationID、StationName、StationPosition、StationAddress；可作恢復連線後匯入 132 站站碼與座標的優先來源。本輪未下載／匯入資料，也未推測 R03 座標。
+
+Repo 端檢查：根目錄 `AGENTS.md`、`README.md`、`docs/mrt-coverage.md`、`docs/data-dictionary.md`、`docs/design-system.md`、`docs/map.md`、`index.html` 均已讀取。Repo 內目前有 6 個 migration SQL 檔；由於遠端專案 INACTIVE，本輪不能宣稱遠端 migration history 與 Repo 一致。已檢視 Repo migrations 的 RLS／GRANT 宣告：核心公開店家資料採 SELECT 權限；`ingestion_runs` 撤銷公開權限；捷運資料採公開 SELECT；會員 profiles、user_roles、favorites、place_visits 採本人範圍政策；公開社群彙總只開放 SELECT。這是 Repo 靜態檢視，不代表遠端實際權限已重新驗證。
+
+網站靜態檢查：`index.html` 店家卡片及詳情均讀取 `last_verified_at`，並獨立呈現 `verification_status`；null 日期顯示「尚無確認紀錄」。地圖仍只對有有效座標的店家建立 marker，保留 OpenStreetMap attribution 與無座標空狀態；手機版 CSS breakpoint 存在。本輪未修改網站，因此未宣稱完成互動回歸測試或部署驗證。
+
+本輪未新增 migration、未修改 schema／RLS／GRANT、未寫入 places 或 place_mrt_stations。恢復專案後優先：1. 重新讀取遠端 migrations、schema、RLS／GRANT；2. 重新統計所有站點與 R03 關聯，確認 last_verified_at 為 null 的店家；3. 匯入並核對官方 132 站資料（以當時最新官方清單為準）；4. 先用官方站點與有來源的店家座標計算可追溯直線距離，沒有可靠步行路徑仍保留 null；5. 再進行 10–20 家小批次新增／查核。
+
+已完成 AGENTS.md 第 14 節自我檢查，本輪沒有新增長期規則或程式架構變更，無需修訂 AGENTS.md。此輪執行紀錄保留於本文件；遠端資料庫恢復後須重新核實上述歷史快照，不能直接沿用為現況。
