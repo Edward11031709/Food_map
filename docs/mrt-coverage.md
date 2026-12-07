@@ -172,3 +172,27 @@ Repo 端檢查：根目錄 `AGENTS.md`、`README.md`、`docs/mrt-coverage.md`、
 本輪未新增 migration、未修改 schema／RLS／GRANT、未寫入 places 或 place_mrt_stations。恢復專案後優先：1. 重新讀取遠端 migrations、schema、RLS／GRANT；2. 重新統計所有站點與 R03 關聯，確認 last_verified_at 為 null 的店家；3. 匯入並核對官方 132 站資料（以當時最新官方清單為準）；4. 先用官方站點與有來源的店家座標計算可追溯直線距離，沒有可靠步行路徑仍保留 null；5. 再進行 10–20 家小批次新增／查核。
 
 已完成 AGENTS.md 第 14 節自我檢查，本輪沒有新增長期規則或程式架構變更，無需修訂 AGENTS.md。此輪執行紀錄保留於本文件；遠端資料庫恢復後須重新核實上述歷史快照，不能直接沿用為現況。
+
+
+## 第六輪每週維護（2026-12-07）
+
+| 車站 | 最近可核實候選關聯 | 目標 | 本輪新增 | 重複略過 | 重新查核 | 資訊變動 |
+|---|---:|---:|---:|---:|---:|---:|
+| 台北101／世貿站（R03） | 83（最後成功讀取快照 2026-11-23） | 100 | 0 | 0（無法做 DB 去重） | 0 | 0 |
+
+**阻斷狀態再次確認：** 2026-12-07 09:35（Asia/Taipei）透過 Supabase Primary 連線執行 project listing 與 get_project，兩者均回報 Food_map（ref `ummatvzyffqjhdhpnuar`）狀態為 `INACTIVE`。本輪未嘗試 restore／resume，因恢復運算可能涉及計費或運作狀態變更，不能在未確認成本與授權下擅自啟動。未對資料庫執行任何寫入。
+
+本輪新增 0、重複略過 0（並非確認無重複，而是無法讀取主檔）、重新查核 0、重要資訊變動 0。資料庫本身及目前店家清單不可讀，因此無法核對名稱、分店、地址、電話、官網或來源關聯；也無法確認目前 published 數量、last_verified_at 空值數、schema、遠端 migrations、RLS／GRANT。不得將 11/23 快照視為本輪現況。
+
+Repo 靜態檢查：已讀 AGENTS.md、README.md、docs/mrt-coverage.md、docs/data-dictionary.md、docs/design-system.md、docs/map.md、index.html，並列出 migrations 目錄。Repo 目前有 6 個 migration SQL 檔（最新為 20261116161702_use_public_community_counts_projection.sql）；遠端是否仍與 Repo 相同，因專案 INACTIVE 無法證實。index.html 保留 last_verified_at 直接顯示、null 顯示「尚無確認紀錄」、verification_status 分開呈現、只對有效座標建立 marker、OSM attribution 及無座標空狀態。網站本輪未修改，未宣稱互動回歸測試或部署成功。
+
+覆蓋進度僅能引用最後成功資料快照：R03 83/100 候選關聯；當時店家主檔 68 partially_verified、15 needs_review，關聯 56 partially_verified、27 needs_review、0 verified；0 筆關聯具可追溯直線／步行距離，不能認定完成初始 800m。官方其餘 131 站當時尚未匯入。這些數字均待 Supabase 恢復後重讀。
+
+主要官方參考仍可用於恢復後工作：
+- [臺北捷運公司 R03 官方站頁](https://web.metro.taipei/pages2026/WebStation/100/7)
+- [臺北市資料大平臺捷運車站資料集（2026-09-04 metadata）](https://data.taipei/dataset/detail?id=1eefa68d-7c8d-491b-8e75-66a161947426)
+- [台北101官方美食目錄](https://www.taipei-101.com.tw/tw/food/foodsearch)
+
+恢復後依序執行：先核對遠端 migration/schema/RLS/GRANT，再全表讀取 places、sources、place_sources、mrt_stations、place_mrt_stations；確認最新站點清單及重複，再處理 10–20 筆新增／查核小批次。未確認距離的候選關聯不應當成 800m 合格數。
+
+已完成 AGENTS.md 第 14 節自我檢查：無新增永久規則，無需修改 AGENTS.md。本輪記錄已更新；無 migration、schema、RLS、GRANT 或店家資料寫入。
