@@ -196,3 +196,31 @@ Repo 靜態檢查：已讀 AGENTS.md、README.md、docs/mrt-coverage.md、docs/d
 恢復後依序執行：先核對遠端 migration/schema/RLS/GRANT，再全表讀取 places、sources、place_sources、mrt_stations、place_mrt_stations；確認最新站點清單及重複，再處理 10–20 筆新增／查核小批次。未確認距離的候選關聯不應當成 800m 合格數。
 
 已完成 AGENTS.md 第 14 節自我檢查：無新增永久規則，無需修改 AGENTS.md。本輪記錄已更新；無 migration、schema、RLS、GRANT 或店家資料寫入。
+
+
+## 第七輪每週維護（2026-12-14）
+
+| 車站 | 最近可核實候選關聯 | 目標 | 本輪新增 | 重複略過 | 重新查核 | 資訊變動 |
+|---|---:|---:|---:|---:|---:|---:|
+| 台北101／世貿站（R03） | 83（最後成功讀取快照 2026-11-23） | 100 | 0 | 0（無法執行 DB 去重） | 0 | 0 |
+
+**Supabase 可用性再次確認：** 2026-12-14 09:04（Asia/Taipei）透過既有 Primary 連線讀取 project metadata，Food_map（ref `ummatvzyffqjhdhpnuar`）仍回報 `INACTIVE`。本輪 `list_migrations` 因 connection timeout 失敗，唯讀 SQL 回報資料庫目前不可存取。沒有 restore／resume，也沒有任何 DB 寫入；不在未確認費用與授權下啟動運算。
+
+本輪新增 0、重複略過 0（無法讀取主檔，不代表已確認無重複）、重新查核 0、重要資訊變動 0。遠端店家主檔、sources、place_sources、站點與關聯表、schema、migration history、RLS／GRANT、published 數量及 last_verified_at 空值數均無法重新核對。11/23 的 R03 83 筆僅為歷史快照，不能當成本輪現況。
+
+**本輪公開來源候選發現（只建待比對清單，不計入 places 或站點覆蓋）：**
+- [TAIPEI 101 官方樓層資訊](https://www.taipei-101.com.tw/tw/explore/floor)：官方說明 B1–6F 為購物／美食區，85–86F 為 Sky Dining，88–101F 為觀景及相關設施；此頁未列完整租戶清單，不能單獨證明個別餐廳現況。
+- [台北101購物中心餐廳專題](https://stage.taipei101mall.com.tw/article/394)：列出饗 A JOY、興波咖啡、Diamond Tony's、鼎泰豐、捌伍添第、食令 SHABU、Salt & Stone、富錦樹、初魚鮨等候比對候選；文章含價格／餐廳描述，需再以官方品牌或官方商場店家頁核實，不可直接匯入。
+- [FETnet 2026-11-24 台北101餐廳整理](https://www.fetnet.net/content/cbu/tw/lifecircle/life/2026/11/101Resrunt.html)：列出 B1、4F、5F、35F、85F、86F、88F 候選品牌，包括 Bacha Coffee、CAFE ACME、菜鳥書蒔 35 VEGEtable、天空興波及 kafeD 等。此為第三方近期文章，僅供恢復 DB 後與既有名稱／分店／地址比對，不視為營業狀態的充分證據。
+- [ELLE 2026-11-21 台北101美食整理](https://www.elle.com/tw/life/foodie/g60751212/taipei-101-restaurant-recommend/)：可補充 Bacha Coffee 等近期候選，但仍須以官方來源交叉核對。
+- [臺北市資料大平臺：捷運路線車站資料服務](https://data.taipei/dataset/detail?id=8bf00fa8-86a5-437e-b5c7-9bc0fe0e2971)：metadata 顯示 2026-09-04 更新，含 SEQNO、LineID、Stations、UpdateTime、Valid Time；與先前「捷運車站資料服務」資料集欄位不同。恢復後應先確認實際 CSV schema，再選擇合適官方站點來源，不要假定兩份資料欄位相同。
+
+Repo 靜態檢查：本輪重新讀取 AGENTS.md、README.md、docs/mrt-coverage.md、docs/data-dictionary.md、docs/design-system.md、docs/map.md 及 index.html。index.html 確認卡片使用 `last_verified_at`，null 顯示「尚無確認紀錄」，並顯示 `verification_status`；地圖空狀態明確顯示「目前還沒有可追溯的店家座標，因此暫不放置地圖標記」，保留 OSM attribution；手機 breakpoint 存在。這是靜態檢查，未修改前端，未宣稱完成互動回歸或部署測試。
+
+Repo migrations 目錄文件仍記錄 6 個 SQL 檔；遠端 migration history 因連線逾時不可比對，不能宣稱遠端與 Repo 一致。未修改 schema、RLS、GRANT、店家資料或前端。
+
+覆蓋進度僅列歷史快照：R03 83/100 候選關聯；截至 2026-11-23 的店家狀態為 68 partially_verified、15 needs_review；關聯狀態為 56 partially_verified、27 needs_review、0 verified；沒有已核實符合初始 800m 的關聯。其餘 131 個官方站點主檔當時尚未匯入。以上均待 DB 恢復後重新讀取。
+
+恢復後優先：先確認遠端 migrations/schema/RLS/GRANT，再全表讀取 places、sources、place_sources、mrt_stations、place_mrt_stations；將本輪候選品牌逐一與現有主檔比對，並查官方租戶／店家頁、地址及近期營業證據；只將證據充分者寫入 10–20 家小批次。距離無可追溯座標或路徑仍保留 null。
+
+已執行 AGENTS.md 第 14 節自我檢查；本輪沒有長期架構或安全規則變更，無需修訂 AGENTS.md。無 migration、schema、RLS、GRANT 或店家資料寫入。
