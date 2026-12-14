@@ -73,3 +73,8 @@ https://edward11031709.github.io/Food_map/
 - supabase/migrations/：資料庫結構與安全政策。
 - docs/：資料字典及地圖規範。
 - .github/workflows/deploy-pages.yml：GitHub Pages 部署流程。
+
+
+## 維護狀態更新（2026-12-14）
+
+Supabase Food_map（project ref `ummatvzyffqjhdhpnuar`）本輪仍回報 `INACTIVE`；migration list timeout、唯讀 SQL 不可存取。不得將 2026-11-23 R03 83/100 歷史候選數當作即時覆蓋。GitHub Repo 與公開來源檢查仍可進行；店家資料寫入、去重及遠端權限核驗待專案恢復後完成。沒有啟動專案或修改資料庫。
