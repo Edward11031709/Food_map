@@ -78,3 +78,8 @@ https://edward11031709.github.io/Food_map/
 ## 維護狀態更新（2026-12-14）
 
 Supabase Food_map（project ref `ummatvzyffqjhdhpnuar`）本輪仍回報 `INACTIVE`；migration list timeout、唯讀 SQL 不可存取。不得將 2026-11-23 R03 83/100 歷史候選數當作即時覆蓋。GitHub Repo 與公開來源檢查仍可進行；店家資料寫入、去重及遠端權限核驗待專案恢復後完成。沒有啟動專案或修改資料庫。
+
+
+## 維護狀態更新（2026-12-21）
+
+Supabase Food_map（project ref ummatvzyffqjhdhpnuar）經 Primary 連線確認仍為 INACTIVE。本輪未恢復專案、未讀取或寫入店家資料；店家去重、重新查核及遠端 migration／RLS／GRANT 核對仍受阻。R03 83/100 僅為 2026-11-23 歷史快照，不代表本輪即時覆蓋。Repo 內 6 個 migration SQL 檔已重新列出，遠端套用狀態無法確認。詳見 docs/mrt-coverage.md 第八輪維護紀錄。
