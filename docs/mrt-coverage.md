@@ -224,3 +224,23 @@ Repo migrations 目錄文件仍記錄 6 個 SQL 檔；遠端 migration history �
 恢復後優先：先確認遠端 migrations/schema/RLS/GRANT，再全表讀取 places、sources、place_sources、mrt_stations、place_mrt_stations；將本輪候選品牌逐一與現有主檔比對，並查官方租戶／店家頁、地址及近期營業證據；只將證據充分者寫入 10–20 家小批次。距離無可追溯座標或路徑仍保留 null。
 
 已執行 AGENTS.md 第 14 節自我檢查；本輪沒有長期架構或安全規則變更，無需修訂 AGENTS.md。無 migration、schema、RLS、GRANT 或店家資料寫入。
+
+## 第八輪每週維護（2026-12-21）
+
+| 車站 | 最近可核實候選關聯 | 目標 | 本輪新增 | 重複略過 | 重新查核 | 資訊變動 |
+|---|---:|---:|---:|---:|---:|---:|
+| 台北101／世貿站（R03） | 83（最後成功讀取快照 2026-11-23） | 100 | 0 | 0（無法讀取 DB，未執行去重） | 0 | 0 |
+
+**Supabase 狀態：** 2026-12-21 09:19（Asia/Taipei）透過既有 Primary 連線執行 get_project，Food_map（ref ummatvzyffqjhdhpnuar）仍回報 INACTIVE。依工具回傳狀態，資料庫工具在此狀態下不可用。本輪沒有執行 restore／resume，也沒有任何 DB 寫入；不在未確認費用與授權下啟動運算。
+
+本輪新增 0、重複略過 0（無法讀取主檔，不代表已確認無重複）、重新查核 0、重要資訊變動 0。店家主檔、sources、place_sources、mrt_stations、place_mrt_stations、遠端 migration history、schema、RLS／GRANT 及 last_verified_at 空值數均無法重新核對。不得將 2026-11-23 的 R03 83 筆快照當成本輪現況。
+
+**Repo 靜態檢查：** 已重新讀取 AGENTS.md、README.md、docs/mrt-coverage.md、docs/data-dictionary.md、docs/design-system.md、docs/map.md、根目錄 index.html，並重新列出 supabase/migrations/。Repo 目前包含 6 個 migration SQL 檔，最新為 20261116161702_use_public_community_counts_projection.sql；這只代表 Repo 內容，遠端是否已套用仍無法確認。index.html 的店家詳情直接使用 last_verified_at，null 顯示「尚無確認紀錄」，另顯示 verification_status；地圖 marker 僅使用有效且非 null 座標，保留 OpenStreetMap attribution 及無座標空狀態。這是靜態程式碼檢查，網站未修改，未執行互動回歸或部署測試。
+
+**本輪公開資料調查：** 由於無法讀取資料庫，沒有將外部候選新增或計入覆蓋，也沒有更新任何店家的查證日期。避免重複與錯誤標記優先於湊足每站 100 家。本輪不宣稱找到足以安全匯入的新店家。
+
+覆蓋進度只可引用最後成功快照：R03 83/100 候選關聯；2026-11-23 當時店家主檔 68 partially_verified、15 needs_review，關聯 56 partially_verified、27 needs_review、0 verified；沒有可追溯距離可確認符合初始 800m。其餘 131 個官方站點主檔當時尚未匯入。以上均待資料庫恢復後重新讀取。
+
+**恢復後優先順序：** 1. 核對遠端 migration history、schema、RLS、GRANT；2. 讀取 places、sources、place_sources、mrt_stations、place_mrt_stations 並重新計算各站覆蓋；3. 對照既有店家重新查核營業、地址、官方網站、營業時間與價格；4. 以可靠來源進行 10–20 家小批次新增／更新；5. 以官方站點資料補齊其餘車站主檔及可追溯座標。沒有可追溯座標或步行路徑時，距離欄位維持 null。
+
+已完成 AGENTS.md 第 14 節自我檢查：本輪沒有發現需要長期新增的規則、架構或安全流程，無需修訂 AGENTS.md。本輪沒有 migration、schema、RLS、GRANT、店家資料或前端程式碼寫入。
